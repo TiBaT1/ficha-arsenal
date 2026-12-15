@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arsenal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3b1a5c">
+<link rel="icon" href="icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Ficha de Arsenal</title>
+<meta name="claude:search" content="Ficha de personagem interativa para o livro-jogo Deus da Guerra, com o vilão Arsenal. Controla PV, PM, Força e Habilidade, inventário de armadura e algibeira, combate rodada a rodada com dados, testes de atributo e a referência atual do livro. Parece um app de celular com abas embaixo, em roxo escuro e vermelho.">
+<style>
+@font-face{font-family:"Cinzel Decorative";src:url("fonts/cinzel-decorative-latin-900-normal.woff2") format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Cinzel Decorative Tab";src:url("fonts/cinzel-decorative-latin-700-normal.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Barlow Semi Condensed";src:url("fonts/barlow-semi-condensed-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Barlow Semi Condensed";src:url("fonts/barlow-semi-condensed-latin-400-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Barlow Semi Condensed";src:url("fonts/barlow-semi-condensed-latin-500-normal.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Barlow Semi Condensed";src:url("fonts/barlow-semi-condensed-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Barlow Semi Condensed";src:url("fonts/barlow-semi-condensed-latin-700-normal.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;
+--ferro:light-dark(#efedf8,#14112a);
+--placa:light-dark(rgba(255,255,255,.82),rgba(31,26,64,.8));
+--placaS:light-dark(#ffffff,#1f1a40);
+--placa2:light-dark(#e6e2f5,#2a2453);
+--tinta:light-dark(#1d1838,#ece9ff);
+--mut:light-dark(#5d5880,#aaa3d6);
+--filete:light-dark(#d6d1ec,#3a3270);
+--bronze:light-dark(#9a5a00,#f4b04a);
+--esmalte:#2a2160;
+--armadura:#6b5bc4;
+--raio:#7fe6fb;
+--sangue:light-dark(#b3203a,#ff5a6e);
+--mana:light-dark(#0b7a90,#6fe0f5);
+--vida:light-dark(#3f6e2a,#93c96c);
+--gotica:"Cinzel Decorative","Barlow Semi Condensed",serif;
+--texto:"Barlow Semi Condensed",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ferro);color:var(--tinta);font:18px/1.5 var(--texto);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
+h2{font:400 23px/1.1 var(--gotica);color:var(--bronze);margin:30px 2px 10px;display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--bronze),transparent);opacity:.5}
+p{margin:0}
+svg.g{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* cabeçalho esmaltado */
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#3b2f86,var(--esmalte));color:#efeaff;padding:calc(env(safe-area-inset-top) + 8px) 16px 10px;border-bottom:2px solid #f4b04a;box-shadow:0 6px 18px rgba(8,6,30,.45)}
+.top .tt{display:flex;align-items:baseline;gap:10px;max-width:760px;margin:0 auto}
+.top h1{font:400 34px/1 var(--gotica);color:#f1eeff;letter-spacing:.02em;text-shadow:0 0 6px rgba(127,230,251,.9),0 0 18px rgba(127,230,251,.45)}
+.top .sync{margin-left:auto;font-size:14px;color:#b9b0ea}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:760px;margin:8px auto 0;border:1px solid rgba(127,230,251,.35);border-radius:6px}
+.stats div{padding:4px 6px 5px;text-align:center;border-left:1px solid rgba(127,230,251,.25)}
+.stats div:first-child{border-left:0}
+.stats small{display:block;font-size:14px;color:#b9b0ea}
+.stats b{font:400 26px/1 var(--gotica);font-variant-numeric:tabular-nums}
+.stats .pvb b{color:#ff9cad}.stats .pmb b{color:#8eeaff}
+
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:4px 14px calc(100px + env(safe-area-inset-bottom))}
+
+/* placas */
+.card{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);background:var(--placa);border:1px solid var(--filete);border-radius:6px;padding:14px 16px;margin-bottom:10px}
+.linha{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.mut{color:var(--mut)}
+.peq{font-size:15px}
+.nota{font-size:15px;color:var(--mut);margin:2px 2px 0}
+
+/* medidores de PV e PM */
+.medidor{position:relative;padding:12px 16px 14px}
+.medidor .num{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
+.medidor .num b{font:400 76px/.9 var(--gotica);font-variant-numeric:tabular-nums}
+.medidor .num span{font:600 26px var(--gotica);color:var(--mut)}
+.medidor h3{font:600 19px var(--texto)}
+.medidor.pv h3,.medidor.pv .num b{color:var(--sangue)}
+.medidor.pm h3,.medidor.pm .num b{color:var(--mana)}
+.barra{position:relative;height:14px;border-radius:3px;background:var(--placa2);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--sangue);transition:width .35s ease-out}
+.barra::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--passo,20%) - 2px),var(--placaS) calc(var(--passo,20%) - 2px) var(--passo,20%));pointer-events:none}
+.pm .barra i{background:var(--mana);box-shadow:0 0 10px var(--mana)}
+.barra.ini i{background:var(--bronze)}
+.passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.btn,.passos button{min-height:46px;border:1px solid var(--filete);border-radius:6px;background:var(--placa2);font-weight:600;padding:8px 14px}
+.passos button{font:400 22px var(--gotica)}
+.passos .menos{color:var(--sangue)}.passos .mais{color:var(--vida)}
+.btn.pri{background:var(--sangue);border-color:transparent;color:light-dark(#fff,#2a0710)}
+.btn.roxo{background:var(--armadura);border-color:transparent;color:#fff}
+.btn.lg{width:100%;font-size:20px;min-height:56px}
+.btn:disabled,.passos button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
+.link{background:none;border:0;color:var(--bronze);font-weight:600;padding:10px 4px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+
+/* atributos */
+.attrs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.attr b{display:block;font:400 64px/.9 var(--gotica);font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.attr h3{font:600 19px var(--texto)}
+
+/* listas */
+.lista{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);background:var(--placa);border:1px solid var(--filete);border-radius:6px;overflow:hidden;margin-bottom:10px}
+.lista>div,.lista>label{padding:12px 14px;border-top:1px solid var(--filete);display:flex;gap:12px;align-items:center}
+.lista>:first-child{border-top:0}
+.lista .cx{flex:1}
+.lista .cx b{display:block;font-weight:600;font-size:19px;line-height:1.25}
+.lista .cx small{display:block;color:var(--mut);font-size:15px;line-height:1.35;margin-top:2px}
+.ic{width:42px;height:42px;flex:none;display:grid;place-items:center;border:1px solid var(--bronze);border-radius:6px;color:var(--bronze);background:light-dark(#fff7ea,#191536)}
+.ic svg{width:26px;height:26px}
+.ic.sangue{color:var(--sangue);border-color:var(--sangue)}.ic.mana{color:var(--mana);border-color:var(--mana)}
+.vazio{color:var(--mut)}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--filete);background:var(--placa2);border-radius:4px;padding:1px 8px;font-size:15px;font-weight:600;white-space:nowrap}
+.chip svg{width:15px;height:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.custo{font:600 18px var(--texto);color:var(--mana);white-space:nowrap}
+.acoes{display:flex;flex-wrap:wrap;gap:8px}
+.acoes .btn{flex:1 1 auto}
+.mini{min-height:44px;min-width:44px;border:1px solid var(--filete);border-radius:6px;background:var(--placa2);font-weight:600;padding:6px 12px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--filete);border-radius:6px;overflow:hidden;margin-top:8px}
+.seg button{border:0;border-left:1px solid var(--filete);background:var(--placa2);min-height:42px;font-weight:600;font-size:16px}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--armadura);color:#fff}
+.seg.dois{grid-template-columns:repeat(2,minmax(0,1fr))}
+input[type=text],input[type=number],select,textarea{width:100%;font-size:17px;border:1px solid var(--filete);background:var(--ferro);border-radius:6px;padding:10px 12px;min-height:46px}
+textarea{min-height:170px;resize:vertical;line-height:1.5}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--sangue);flex:none}
+label.campo{display:block;margin:12px 0 4px;font-weight:600;font-size:16px}
+.duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.aviso{background:var(--esmalte);color:#efeaff;border:1px solid #f4b04a;border-radius:6px;padding:14px 16px;margin:14px 0}
+.aviso b{font:600 22px var(--gotica);color:#ffd27a;display:block;margin-bottom:4px}
+.aviso .btn{background:#ffd27a;color:#1d1838;border-color:transparent;margin-top:12px;width:100%}
+
+/* combate */
+.placar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:start}
+.placar .lado b{display:block;font:400 44px/1 var(--gotica);font-variant-numeric:tabular-nums}
+.placar .lado b span{font:600 18px var(--texto);color:var(--mut)}
+.placar .lado h3{font:600 19px var(--texto);margin-bottom:4px;overflow-wrap:anywhere}
+.placar .lado:first-child b{color:var(--sangue)}
+.placar .dir{text-align:right}
+.placar .dir b{color:var(--bronze)}
+.placar .x{font:400 30px var(--gotica);color:var(--bronze);padding-top:26px}
+.forca div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-variant-numeric:tabular-nums}
+.forca .tot{border-top:1px solid var(--bronze);margin-top:6px;padding-top:8px;font-weight:600;font-size:20px}
+.dados{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.dado{display:block;width:44px;height:44px;flex:none;perspective:320px}
+.dado .tilt{display:block;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(20deg)}
+.cubo{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(var(--fx)) rotateY(var(--fy))}
+.face{display:block;position:absolute;inset:0;border-radius:9px;background:light-dark(#fff,#f1efff);border:2.5px solid var(--armadura);box-shadow:inset 0 -3px 6px rgba(42,33,96,.18)}
+.face svg{width:100%;height:100%;display:block}
+.face circle{fill:#1d1838}
+.dado.ini .face{border-color:var(--bronze)}
+.f1{transform:translateZ(22px)}.f6{transform:rotateY(180deg) translateZ(22px)}
+.f3{transform:rotateY(90deg) translateZ(22px)}.f4{transform:rotateY(-90deg) translateZ(22px)}
+.f2{transform:rotateX(90deg) translateZ(22px)}.f5{transform:rotateX(-90deg) translateZ(22px)}
+.choque{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--raio);box-shadow:0 0 0 1px rgba(127,230,251,.15),0 0 22px rgba(127,230,251,.18);border-radius:6px;background:var(--placa);overflow:hidden;margin-bottom:10px}
+.choque>div:not(.golpe){padding:12px 14px 14px}
+.choque>div+div:not(.golpe){border-left:1px solid var(--filete);text-align:right}
+.choque>div+div .dados{justify-content:flex-end}
+.choque small{display:block;font-size:15px;color:var(--mut);margin-bottom:8px}
+.choque .tot{font:400 46px/1 var(--gotica);margin-top:8px;font-variant-numeric:tabular-nums}
+.choque .venceu .tot{color:var(--vida)}
+.choque>div+div.venceu .tot{color:var(--sangue)}
+.golpe{grid-column:1/-1;display:flex;align-items:baseline;justify-content:center;gap:10px;background:var(--sangue);color:light-dark(#fff,#2a0710);font:400 30px/1 var(--gotica);padding:9px 12px 10px;text-align:center}
+.golpe small{font:600 16px var(--texto);color:inherit;margin:0}
+.golpe.empate{background:var(--placa2);color:var(--tinta)}
+.golpe.ini{background:var(--bronze);color:light-dark(#fff,#24140a)}
+.reg{border-left:2px solid var(--bronze);padding:2px 0 2px 12px;margin:12px 0}
+.reg b{display:block;font:600 21px var(--gotica);color:var(--bronze)}
+.reg p{font-size:16px}
+.res{text-align:center;padding:22px 16px;border-color:var(--bronze)}
+.res h3{font:400 52px/1 var(--gotica)}
+.res.vit h3{color:var(--vida)}.res.der h3{color:var(--sangue)}
+.grande{font:400 64px/1 var(--gotica);font-variant-numeric:tabular-nums}
+.ok{color:var(--vida)}.no{color:var(--sangue)}
+
+/* abas */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(0deg,#1e1848,var(--esmalte));border-top:2px solid #f4b04a;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:2px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#a79fd8;text-decoration:none;font:400 13px/1 var(--gotica);letter-spacing:.02em;min-height:54px;justify-content:center;position:relative}
+.tabs a.on{color:var(--raio);text-shadow:0 0 8px rgba(127,230,251,.6)}.tabs a.on svg{filter:drop-shadow(0 0 4px rgba(127,230,251,.8))}
+.tabs a.on::before{content:"";position:absolute;top:-2px;left:28%;right:28%;height:3px;background:var(--raio);box-shadow:0 0 8px var(--raio);border-radius:0 0 3px 3px}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+dialog{border:0;padding:0;border-radius:10px 10px 0 0;border-top:2px solid #f4b04a;width:100%;max-width:640px;max-height:88vh;margin:auto auto 0;background:var(--ferro);color:var(--tinta)}
+dialog::backdrop{background:rgba(14,4,22,.6)}
+.folha{padding:16px 16px calc(20px + env(safe-area-inset-bottom));overflow:auto;max-height:88vh}
+.folha header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;position:sticky;top:-16px;background:var(--ferro);padding:6px 0;z-index:1}
+.folha header h3{font:400 28px/1.1 var(--gotica);color:var(--bronze)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tinta);color:var(--ferro);padding:10px 16px;border-radius:6px;font-weight:600;z-index:20;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.ref{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ref b{font:400 92px/.9 var(--gotica);color:var(--bronze)}
+.hist{display:flex;flex-wrap:wrap;gap:6px}
+.hist span{border:1px solid var(--filete);border-radius:4px;padding:0 8px;font-variant-numeric:tabular-nums;font-weight:600}
+details summary{cursor:pointer;font-weight:600;padding:12px 16px;min-height:46px}
+details{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);background:var(--placa);border:1px solid var(--filete);border-radius:6px;margin-bottom:10px}
+details .lista{margin:0;border:0;border-top:1px solid var(--filete);border-radius:0}
+
+/* a rolagem: os dados caem na mesa */
+@keyframes gira{from{transform:rotateX(calc(var(--fx) + var(--sx))) rotateY(calc(var(--fy) + var(--sy)))}to{transform:rotateX(var(--fx)) rotateY(var(--fy))}}
+@keyframes quica{0%{transform:translateY(-70px)}55%{transform:translateY(0)}72%{transform:translateY(-12px)}86%{transform:translateY(0)}93%{transform:translateY(-3px)}100%{transform:none}}
+@keyframes sombra{0%{opacity:0}55%,100%{opacity:1}}
+.anim .dado{animation:quica 1.05s cubic-bezier(.3,.1,.4,1) both}
+.anim .dado .cubo{animation:gira 1.05s cubic-bezier(.15,.6,.25,1) both}
+.anim .dado:nth-child(2),.anim .dado:nth-child(2) .cubo{animation-delay:.08s}.anim .dado:nth-child(3),.anim .dado:nth-child(3) .cubo{animation-delay:.16s}.anim .dado:nth-child(4),.anim .dado:nth-child(4) .cubo{animation-delay:.24s}.anim .dado:nth-child(5),.anim .dado:nth-child(5) .cubo{animation-delay:.32s}.anim .dado:nth-child(6),.anim .dado:nth-child(6) .cubo{animation-delay:.4s}
+@keyframes crava{0%{transform:scaleX(.2);opacity:0}100%{transform:none;opacity:1}}
+.anim .golpe{animation:crava .3s 1.1s cubic-bezier(.3,1.4,.5,1) both}
+.anim .apos{animation:sombra 1.2s both}
+/* versão pública: Uncial em maiúsculas, números na Barlow */
+.top h1,h2,.tabs a,.folha header h3,.res h3,.grande.ok,.grande.no,.aviso b,.oponente-nome{text-transform:none;letter-spacing:0}
+h2{font-size:21px}.top h1{font-size:30px}.folha header h3{font-size:23px}.res h3{font-size:40px}.grande.ok,.grande.no{font-size:42px!important}
+.stats b,.medidor .num b,.medidor .num span,.passos button,.attr b,.placar .lado b,.placar .x,.choque .tot,.golpe,.ref b,.grande:not(.ok):not(.no){font-family:var(--texto);font-weight:700}
+.medidor .num b,.attr b{letter-spacing:-.01em}
+.tabs a{font:400 11.5px/1 "Cinzel Decorative Tab",var(--texto)}
+/* troca de abas */
+@keyframes entra{from{opacity:0;transform:translateX(calc(var(--dir,1) * 34px))}to{opacity:1;transform:none}}
+@keyframes sai{to{opacity:0;transform:translateX(calc(var(--dir,1) * -34px))}}
+#app.entra{animation:entra .32s cubic-bezier(.2,.8,.3,1) both}
+#app.sai{animation:sai .14s ease-in both}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="tt"><h1>Arsenal</h1><span class="sync" id="sync">salvo no aparelho</span></div>
+  <div class="stats" id="stats"></div>
+</header>
+<main id="app"><p class="mut" style="padding:20px 4px">Carregando a ficha…</p></main>
+<nav class="tabs" id="tabs">
+  <a href="#ficha" data-t="ficha"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Ficha</a>
+  <a href="#inventario" data-t="inventario"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Itens</a>
+  <a href="#combate" data-t="combate"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Combate</a>
+  <a href="#testes" data-t="testes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/></svg>Testes</a>
+  <a href="#jornada" data-t="jornada"><svg viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1z"/><path d="M20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z"/></svg>Jornada</a>
+</nav>
+<dialog id="folha"></dialog>
+<div id="toast" role="status"></div>
+<script>
+{
+// ---------- utilidades ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sinal = v => v > 0 ? '+' + v : String(v);
+const d6 = () => 1 + Math.floor(Math.random() * 6);
+const rolar = n => Array.from({length: Math.max(0, n)}, d6);
+const soma = a => a.reduce((s, x) => s + x, 0);
+const lista = a => '[' + a.join(', ') + ']';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const lim = (v, a, b) => Math.min(Math.max(v, a), b);
+
+// ---------- regras do livro ----------
+const TIPOS = {divindade:'Divindade', dragao:'Dragão', espirito:'Espírito', humanoide:'Humanoide', monstro:'Monstro', animal:'Animal'};
+const TATICAS = {
+  golpes:   {nome:'Golpes poderosos', svg:'<path d="M2 8h8M7 5l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11" y="3" width="3" height="10" fill="currentColor"/>'},
+  velozes:  {nome:'Ataques velozes', svg:'<path d="M2 3l5 5-5 5M8 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/>'},
+  defesa:   {nome:'Defesa impérvia', svg:'<path d="M8 1.5l6 2.2v4.3c0 3.4-2.6 5.6-6 6.5-3.4-.9-6-3.1-6-6.5V3.7z" fill="currentColor"/>'},
+  numero:   {nome:'Maior número', svg:'<path d="M3 13L7 3M7 13l4-10M11 13l3-7" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  distancia:{nome:'Ataques à distância', svg:'<path d="M8 1.5L14.5 8 8 14.5 1.5 8z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1.5 8h13" stroke="currentColor" stroke-width="1.8"/>'},
+  chamas:   {nome:'Chamas ou explosões', svg:'<path d="M8 .8l1.7 4 4.2-1.6-1.6 4.2 4 1.7-4 1.6 1.6 4.3-4.2-1.7L8 15.2l-1.7-4-4.2 1.7 1.6-4.3-4-1.6 4-1.7L2.1 3.2l4.2 1.6z" fill="currentColor"/>'}
+};
+const icTat = t => `<svg viewBox="0 0 16 16" aria-hidden="true">${TATICAS[t].svg}</svg>`;
+
+const MAGIAS = {
+  sangue:{nome:'Sangue de Ferro', custo:4},
+  fdiv:  {nome:'Força Divina', custo:5},
+  cura:  {nome:'Cura', custo:6},
+  soco:  {nome:'Soco de Arsenal', custo:6}
+};
+function efeitoMagia(m){
+  const a = tem('simbolo') ? 1 : 0;
+  return {
+    sangue:`Todo dano recebido é reduzido em ${3+a} até o fim do combate. Uma vez por combate.`,
+    fdiv:`F+${2+a} até o fim do combate. Uma vez por combate.`,
+    cura:`Recupera ${10+a} PV. Também pode ser usada fora de combate.`,
+    soco:`Causa 2D+${3+a} de dano.`
+  }[m];
+}
+
+const it = (cat, id, nome, regras, x = {}) => ({cat, id, nome, regras, f:0, h:0, pv:0, pm:0, tipo:{}, tat:{}, esp:{}, ...x});
+const ESSENCIAIS = [
+  it('e','armadura','Armadura do Arsenal','Até quatro itens podem ser incorporados à armadura. Só eles dão bônus.'),
+  it('e','marteloTrovoes','Martelo dos Trovões','+2D na jogada de ataque ao custo de 4PM.',{esp:{extra:4}}),
+  it('e','algibeira','Algibeira Infinita','Guarda até quatro itens (incluindo armas). Habilidades de itens não funcionam enquanto estão na algibeira.')
+];
+const INICIAIS = [
+  it('i','algozKally','Algoz de Kally','F+1 contra Dragões e F+2 contra Golpes poderosos.',{tipo:{dragao:1},tat:{golpes:2}}),
+  it('i','anelTempo','Anel do Tempo','F+2 contra Ataques velozes.',{tat:{velozes:2}}),
+  it('i','botasAlward','Botas de Alward','H+2 e usos especiais.',{h:2}),
+  it('i','escudoImpervio','Escudo Impérvio','F+2 contra Chamas ou explosões.',{tat:{chamas:2}}),
+  it('i','medalhaDeicida','Medalha do Deicida','Aumenta PV máximos em +6.',{pv:6}),
+  it('i','monoculo','Monóculo da Verdade','Aumenta PM máximos em +2. +2 em testes de F ou H ao custo de 2 PM.',{pm:2,esp:{teste:2}}),
+  it('i','montante','Montante Uivante','F+2 contra Defesa impérvia.',{tat:{defesa:2}}),
+  it('i','pelego','Pelego do Descanso','Após cada combate, restaura 2 PV e 2 PM.',{esp:{pelego:2}}),
+  it('i','simbolo','Símbolo Sagrado Primordial','Aumenta PM máximos em +2. Melhora todos os efeitos de Magias Divinas em 1 ponto.',{pm:2,esp:{simbolo:1}}),
+  it('i','turbante','Turbante Planar','Usos especiais.'),
+  it('i','tridente','Tridente Sibilante','F+2 contra Ataques à distância. Na primeira rodada, pode gastar 3PM para causar automaticamente 1D+3 de dano.',{tat:{distancia:2},esp:{inicial:{custo:3,dados:1,bonus:3}}})
+];
+const ADQUIRIDOS = [
+  it('a','alabarda','Alabarda de Sirrannamena','F+2 contra Monstros e Golpes poderosos.',{tipo:{monstro:2},tat:{golpes:2}}),
+  it('a','algozAllihanna','Algoz de Allihanna','F+2 contra Animais. O oponente perde 1 PV extra por rodada (não afeta Divindades).',{tipo:{animal:2},esp:{sangra:1}}),
+  it('a','anelBarreira','Anel da Barreira','F+2 contra Chamas ou explosões. Anula todo o dano do primeiro ataque bem-sucedido do oponente.',{tat:{chamas:2},esp:{barreira:1}}),
+  it('a','broquel','Broquel de Nordman','H+1. F+2 contra Ataques velozes.',{h:1,tat:{velozes:2}}),
+  it('a','canhao','Canhão Final','F+2 contra Maior número. Na primeira rodada, pode gastar 1PM e causar 4D de dano. Se algum dado cair 6, erra. Se todos caírem 1, explode: 29 de dano a Arsenal e o item é destruído.',{tat:{numero:2},esp:{canhao:1}}),
+  it('a','centelha','Centelha Solar','F+2 contra Divindades.',{tipo:{divindade:2}}),
+  it('a','coroaChamas','Coroa de Chamas','F+2 contra Monstros e Maior número. Cada 6 em um dado de ataque causa 1 ponto de dano automático ao oponente.',{tipo:{monstro:2},tat:{numero:2},esp:{coroa:1}}),
+  it('a','espaldar','Espaldar dos Intocáveis','Reduz o dano de qualquer ataque em 1 ponto.',{esp:{reduz:1}}),
+  it('a','asloth','Espada de Asloth','F+1. Sempre que causar dano, recupere 1 PV.',{f:1,esp:{vamp:1}}),
+  it('a','yugraz','Espada de Yugraz','F+4 nas duas primeiras rodadas de combate.',{esp:{yugraz:{bonus:4,rodadas:2}}}),
+  it('a','granadas','Granadas Elementais','F+2 contra Maior número.',{tat:{numero:2}}),
+  it('a','luaMinguante','Lua Minguante','F+2 contra Ataques à distância. Na primeira rodada, pode gastar 3PM para causar automaticamente 1D+5 de dano.',{tat:{distancia:2},esp:{inicial:{custo:3,dados:1,bonus:5}}}),
+  it('a','luzEstrelas','Luz das Estrelas','F+2 contra Espíritos e Defesa impérvia. Cada 1 ao rolar dados de ataque muda para 6.',{tipo:{espirito:2},tat:{defesa:2},esp:{umSeis:1}}),
+  it('a','marteloRelampagos','Martelo dos Relâmpagos','+2D na jogada de ataque ao custo de 4PM. Pode ser usado em conjunto com o Martelo dos Trovões, aumentando F em +1.',{esp:{extra:4}}),
+  it('a','nuvem','Nuvem de Al-Gazara','F+2 contra Dragões e Ataques à distância.',{tipo:{dragao:2},tat:{distancia:2}}),
+  it('a','picareta','Picareta de Marmaduk','Se rolar 6 em ambos os dados de ataque, some +6 ao dano.',{esp:{duploSeis:6}}),
+  it('a','ruina','Ruína da Civilização','F+4 contra Humanoides.',{tipo:{humanoide:4}}),
+  it('a','slash','Slash Calliber','F+2 contra Defesa impérvia e Maior número. Na primeira rodada, pode gastar 2PM para causar automaticamente 4 pontos de dano.',{tat:{defesa:2,numero:2},esp:{inicial:{custo:2,dados:0,bonus:4}}})
+];
+const CATALOGO = [...ESSENCIAIS, ...INICIAIS, ...ADQUIRIDOS];
+const CAT = Object.fromEntries(CATALOGO.map(i => [i.id, i]));
+const G = {
+  armadura:'<path d="M6 4l3 2h6l3-2 3 4-3 3v9H6v-9L3 8z"/><path d="M12 6v14"/>',
+  martelo:'<path d="M5 6h10v6H5zM15 9h4M10 12v9"/>',
+  raio:'<path d="M4 6h9v6H4zM8.5 12v9M19 3l-3 5h4l-3 5"/>',
+  bolsa:'<path d="M7 9h10l1 11H6zM9 9c0-3 1-5 3-5s3 2 3 5"/><path d="M10 14h4"/>',
+  lamina:'<path d="M4 20L17 7l4-4-1 5L7 21zM6 15l3 3"/>',
+  espada:'<path d="M20 4l-9 9-2-2 9-9h2zM7 13l4 4M8 16l-4 4"/>',
+  machado:'<path d="M6 21L18 3M13 6c4-1 7 2 7 6l-5 0-3-3z"/>',
+  garras:'<path d="M6 21c0-8 4-14 10-17M10 21c0-7 3-12 8-14M14 21c0-5 2-8 6-10"/>',
+  anel:'<circle cx="12" cy="15" r="6"/><path d="M9 6l3-3 3 3-3 3z"/>',
+  escudo:'<path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/>',
+  broquel:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',
+  botas:'<path d="M8 3h5v9l6 3v5H6V3M6 15h7"/>',
+  medalha:'<path d="M8 3h8l-2.5 6.5h-3zM12 3v6.5"/><circle cx="12" cy="15" r="5.5"/>',
+  olho:'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  pele:'<path d="M4 7c2-2 4 0 6-2s4 0 6-2 4 2 4 2v12c-2 2-4 0-6 2s-4 0-6 2-4-2-4-2z"/>',
+  simbolo:'<path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/>',
+  turbante:'<path d="M4 16c0-6 4-10 8-10s8 4 8 10zM9 9c2 1 4 3 5 7"/><circle cx="12" cy="3.5" r="1.2"/>',
+  tridente:'<path d="M12 22V9M6 3v5a6 6 0 0 0 12 0V3M12 2v7"/>',
+  canhao:'<path d="M3 10l14-4 2 7-14 4z"/><circle cx="9" cy="18.5" r="2.5"/><path d="M19 8.5l3-1"/>',
+  sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  coroa:'<path d="M3 19h18M4 19L3 8l5 4 4-7 4 7 5-4-1 11"/>',
+  espaldar:'<path d="M3 15c0-6 4-11 9-11s9 5 9 11l-4-2-5 3-5-3z"/>',
+  granada:'<circle cx="11" cy="14" r="7"/><path d="M14 7.5l2-2 2.5 2.5-2 2M19 4l1.5-1.5"/>',
+  lua:'<path d="M15 3a9 9 0 1 0 6 13A7 7 0 0 1 15 3z"/>',
+  estrela:'<path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z"/>',
+  nuvem:'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11-1A4.5 4.5 0 0 0 7 18z"/>',
+  picareta:'<path d="M3 9c5-5 13-5 18 0M12 5.5V21"/>',
+  cranio:'<path d="M5 11a7 7 0 0 1 14 0v4h-3v4H8v-4H5z"/><circle cx="9.5" cy="11" r="1.5"/><circle cx="14.5" cy="11" r="1.5"/>',
+  sangue:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
+  fdiv:'<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
+  cura:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  soco:'<path d="M7 11V7a2 2 0 0 1 4 0v3M11 9V6a2 2 0 0 1 4 0v4M15 9.5a2 2 0 0 1 4 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-6-6v-2a2 2 0 0 1 4 0"/>'
+};
+const ICONE = {armadura:'armadura',marteloTrovoes:'martelo',algibeira:'bolsa',algozKally:'lamina',anelTempo:'anel',botasAlward:'botas',escudoImpervio:'escudo',medalhaDeicida:'medalha',monoculo:'olho',montante:'espada',pelego:'pele',simbolo:'simbolo',turbante:'turbante',tridente:'tridente',alabarda:'machado',algozAllihanna:'garras',anelBarreira:'anel',broquel:'broquel',canhao:'canhao',centelha:'sol',coroaChamas:'coroa',espaldar:'espaldar',asloth:'espada',yugraz:'espada',granadas:'granada',luaMinguante:'lua',luzEstrelas:'estrela',marteloRelampagos:'raio',nuvem:'nuvem',picareta:'picareta',ruina:'cranio',slash:'lamina'};
+const glifo = (k, cls = '') => `<span class="ic ${cls}" aria-hidden="true"><svg class="g" viewBox="0 0 24 24">${G[k] || G.armadura}</svg></span>`;
+const icItem = i => glifo(ICONE[i.id]);
+const passo = mx => `--passo:${mx > 5 ? (500 / mx).toFixed(3) : 100}%`;
+const ERRATA = {38:'Os PV (♥) do Tiranossauro Colossal são 35.'};
+const LOCAIS = {armadura:'Armadura do Arsenal', algibeira:'Algibeira Infinita'};
+
+// ---------- estado ----------
+const novaFicha = () => ({forcaBase:13, habilidadeBase:11, pvBase:30, pmBase:20, pvAtual:30, pmAtual:20,
+  locais:{}, mundanos:[], bonus:[], inimigos:[], combate:null, ref:1, historico:[], notas:''});
+let S = {ficha: novaFicha(), adquiridos: [], atualizado: 0};
+const F = () => S.ficha;
+const UI = {opc:{magia:'', martelos:[], iniciais:[]}, teste:{attr:'F', mod:0, mono:false, res:null, n:0}, dados:{n:2, mod:0, res:null, k:0}, encontrado:null, anim:false};
+
+function normalizar(s){
+  const out = {ficha: Object.assign(novaFicha(), s && s.ficha), adquiridos: Array.isArray(s && s.adquiridos) ? s.adquiridos : [], atualizado: (s && s.atualizado) || 0};
+  return out;
+}
+
+// ---------- derivados ----------
+const itensEm = l => CATALOGO.filter(i => F().locais[i.id] === l);
+const ativos = () => ESSENCIAIS.concat(itensEm('armadura'));
+const tem = k => ativos().some(i => i.esp[k]);
+const somaBonus = a => F().bonus.filter(b => b.alvo === a).reduce((s, b) => s + b.valor, 0);
+const somaItens = k => ativos().reduce((s, i) => s + i[k], 0);
+const forca = () => F().forcaBase + somaItens('f') + somaBonus('F');
+const habil = () => F().habilidadeBase + somaItens('h') + somaBonus('H');
+const pvMax = () => Math.max(0, F().pvBase + S.adquiridos.length + somaItens('pv') + somaBonus('PV'));
+const pmMax = () => Math.max(0, F().pmBase + somaItens('pm') + somaBonus('PM'));
+const iniciaisLevados = () => Object.keys(F().locais).filter(id => CAT[id] && CAT[id].cat === 'i').length;
+const emCombate = () => !!(F().combate && !F().combate.resultado);
+
+function detalhe(k){
+  const base = k === 'F' ? F().forcaBase : F().habilidadeBase;
+  const itens = somaItens(k === 'F' ? 'f' : 'h'), b = somaBonus(k);
+  const p = ['base ' + base];
+  if (itens) p.push('itens ' + sinal(itens));
+  if (b) p.push('bônus ' + sinal(b));
+  return p.join(' · ');
+}
+function ajustarAtuais(){
+  F().pvAtual = lim(F().pvAtual, 0, pvMax());
+  F().pmAtual = lim(F().pmAtual, 0, pmMax());
+}
+
+// ---------- salvar ----------
+const CHAVE = 'arsenal-deus-da-guerra-v1';
+let doc = null, timer = null, gravando = false, pendente = false;
+function salvar(){
+  S.atualizado = Date.now();
+  try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {}
+  clearTimeout(timer);
+  timer = setTimeout(nuvem, 700);
+}
+async function nuvem(){
+  if (!doc) return;
+  if (gravando) { pendente = true; return; }
+  gravando = true;
+  try { await doc.set({json: JSON.stringify(S), atualizado: S.atualizado}); syncTxt('salvo na sua conta'); }
+  catch (e) { syncTxt('salvo no aparelho'); }
+  gravando = false;
+  if (pendente) { pendente = false; nuvem(); }
+}
+function syncTxt(t){ $('#sync').textContent = t; }
+function commit(){ ajustarAtuais(); salvar(); render(); }
+
+// ---------- ações de regra ----------
+function mover(id, dest){
+  const item = CAT[id];
+  if (!item || item.cat === 'e') return null;
+  const atual = F().locais[id] || '';
+  if (atual === dest) return null;
+  if (dest) {
+    const ocup = Object.entries(F().locais).filter(([k, v]) => v === dest && k !== id).length;
+    if (ocup >= 4) return `A ${LOCAIS[dest]} já tem 4 itens.`;
+    if (item.cat === 'i' && !atual && iniciaisLevados() >= 4) return 'Arsenal só pode levar 4 Itens Iniciais.';
+    F().locais[id] = dest;
+  } else delete F().locais[id];
+  return null;
+}
+function novaAventura(){
+  const notas = F().notas;
+  S.ficha = novaFicha();
+  F().notas = notas;
+  F().pvAtual = pvMax(); F().pmAtual = pmMax();
+}
+function pelego(f){
+  if (!tem('pelego')) return false;
+  f.pvAtual = Math.min(pvMax(), f.pvAtual + 2);
+  f.pmAtual = Math.min(pmMax(), f.pmAtual + 2);
+  return true;
+}
+const podeRapido = i => i.vPV > 0 && i.pv > 0 && F().pvAtual > i.vPV && F().pmAtual >= i.vPM;
+
+function bonusSit(ini){
+  let melhor = 0, fonte = '';
+  for (const item of ativos()) {
+    const t = ini.tipo && item.tipo[ini.tipo];
+    if (t && t > melhor) { melhor = t; fonte = `${item.nome} (contra ${TIPOS[ini.tipo]})`; }
+    for (const k of ini.tat) {
+      const v = item.tat[k];
+      if (v && v > melhor) { melhor = v; fonte = `${item.nome} (contra ${TATICAS[k].nome})`; }
+    }
+  }
+  return {valor: melhor, fonte};
+}
+function composicao(ini, rodada, fdiv, nMart){
+  const p = [{nome:'Força base', valor:F().forcaBase}];
+  for (const i of ativos()) if (i.f) p.push({nome:i.nome, valor:i.f});
+  const b = somaBonus('F'); if (b) p.push({nome:'Bônus da ficha', valor:b});
+  const s = bonusSit(ini); if (s.valor) p.push({nome:s.fonte, valor:s.valor});
+  if (fdiv) p.push({nome:'Força Divina', valor:2 + (tem('simbolo') ? 1 : 0)});
+  for (const i of ativos()) if (i.esp.yugraz && rodada <= i.esp.yugraz.rodadas) p.push({nome:`${i.nome} (rodada ${rodada})`, valor:i.esp.yugraz.bonus});
+  if (nMart >= 2) p.push({nome:'Dois martelos juntos', valor:1});
+  return p;
+}
+const custoInicial = i => i.esp.canhao ? 1 : i.esp.inicial.custo;
+function custo(o, rodada){
+  let t = o.magia ? MAGIAS[o.magia].custo : 0;
+  for (const id of o.martelos) t += CAT[id].esp.extra;
+  if (rodada === 1) for (const id of o.iniciais) t += custoInicial(CAT[id]);
+  return t;
+}
+
+function executarRodada(){
+  const f = F(), c = f.combate;
+  if (!c || c.resultado) return;
+  const ini = f.inimigos.find(i => i.id === c.inimigoId);
+  if (!ini) return;
+  const o = {magia: UI.opc.magia, martelos: UI.opc.martelos.filter(id => ativos().some(i => i.id === id)), iniciais: c.rodada === 1 ? UI.opc.iniciais.filter(id => ativos().some(i => i.id === id)) : []};
+  if ((o.magia === 'sangue' && c.sangue) || (o.magia === 'fdiv' && c.fdiv)) o.magia = '';
+  const gasto = custo(o, c.rodada);
+  if (gasto > f.pmAtual) return;
+  const pmx = pvMax(), extra = tem('simbolo') ? 1 : 0;
+  const L = [];
+  let causou = false;
+  const ferir = d => { if (d > 0) { ini.pv -= d; causou = true; } };
+  if (gasto) { f.pmAtual -= gasto; L.push(`Gastou ${gasto} PM.`); }
+
+  if (o.magia === 'sangue') { c.sangue = true; L.push(`Sangue de Ferro: dano recebido −${3+extra} até o fim do combate.`); }
+  if (o.magia === 'fdiv') { c.fdiv = true; L.push(`Força Divina: F+${2+extra} até o fim do combate.`); }
+  if (o.magia === 'cura') { const a = f.pvAtual; f.pvAtual = Math.min(pmx, f.pvAtual + 10 + extra); L.push(`Cura: Arsenal recupera ${f.pvAtual - a} PV.`); }
+  if (o.magia === 'soco') { const d = rolar(2), dano = soma(d) + 3 + extra; ferir(dano); L.push(`Soco de Arsenal: 2D+${3+extra} ${lista(d)} = ${dano} de dano.`); }
+
+  for (const id of [...o.iniciais].sort()) {
+    const item = CAT[id];
+    if (item.esp.canhao) {
+      const d = rolar(4);
+      if (d.every(x => x === 1)) { f.pvAtual -= 29; delete f.locais[id]; L.push(`Canhão Final ${lista(d)}: EXPLODIU! Arsenal sofre 29 de dano e o canhão é destruído.`); }
+      else if (d.includes(6)) L.push(`Canhão Final ${lista(d)}: saiu 6, o disparo errou.`);
+      else { ferir(soma(d)); L.push(`Canhão Final ${lista(d)}: ${soma(d)} de dano.`); }
+    } else {
+      const a = item.esp.inicial, d = rolar(a.dados), dano = soma(d) + a.bonus;
+      ferir(dano);
+      L.push(`${item.nome}: ${a.dados ? a.dados + 'D+' + a.bonus : a.bonus}${d.length ? ' ' + lista(d) : ''} = ${dano} de dano.`);
+    }
+  }
+
+  c.ultimo = null;
+  if (ini.pv > 0 && f.pvAtual > 0) {
+    const nM = o.martelos.length;
+    let dados = rolar(2 + 2 * nM);
+    if (tem('umSeis') && dados.includes(1)) { const antes = dados; dados = dados.map(x => x === 1 ? 6 : x); L.push(`Luz das Estrelas: ${lista(antes)} → ${lista(dados)}.`); }
+    const fz = soma(composicao(ini, c.rodada, c.fdiv, nM).map(p => p.valor));
+    const atk = fz + soma(dados);
+    const di = rolar(2), atkI = ini.f + soma(di);
+    c.ultimo = {a: dados, i: di, fa: fz, fi: ini.f};
+    L.push(`Arsenal: F${fz} + ${lista(dados)} = ${atk}`);
+    L.push(`${ini.nome}: F${ini.f} + ${lista(di)} = ${atkI}`);
+    if (atk > atkI) {
+      let dano = atk - atkI;
+      if (tem('duploSeis') && dados[0] === 6 && dados[1] === 6) { dano += 6; L.push('Picareta de Marmaduk: +6 de dano.'); }
+      ferir(dano); c.ultimo.quem = 'ini'; c.ultimo.dano = dano;
+      L.push(`Arsenal vence a rodada: ${ini.nome} perde ${dano} PV.`);
+    } else if (atkI > atk) {
+      let dano = atkI - atk;
+      if (tem('barreira') && !c.barreira) { c.barreira = true; L.push(`Anel da Barreira anula ${dano} de dano.`); dano = 0; }
+      else {
+        const r = [];
+        if (c.sangue) { dano -= 3 + extra; r.push(`Sangue de Ferro −${3+extra}`); }
+        if (tem('reduz')) { dano -= 1; r.push('Espaldar −1'); }
+        dano = Math.max(0, dano);
+        if (r.length) L.push('Redução: ' + r.join(', ') + '.');
+      }
+      f.pvAtual -= dano; c.ultimo.quem = 'ars'; c.ultimo.dano = dano;
+      L.push(`${ini.nome} vence a rodada: Arsenal perde ${dano} PV.`);
+    } else { c.ultimo.quem = 'empate'; L.push('Empate: ninguém sofre dano.'); }
+    if (tem('coroa')) { const n = dados.filter(x => x === 6).length; if (n) { ferir(n); L.push(`Coroa de Chamas: ${n} de dano automático.`); } }
+    if (tem('sangra') && ini.tipo !== 'divindade') { ferir(1); L.push('Algoz de Allihanna: sangramento, 1 de dano.'); }
+  }
+  if (causou && tem('vamp') && f.pvAtual > 0 && f.pvAtual < pmx) { f.pvAtual += 1; L.push('Espada de Asloth: Arsenal recupera 1 PV.'); }
+
+  ini.pv = Math.max(0, ini.pv);
+  f.pvAtual = Math.max(0, f.pvAtual);
+  if (f.pvAtual === 0) { c.resultado = 'derrota'; L.push('Arsenal chegou a 0 PV.'); }
+  else if (ini.pv === 0) { c.resultado = 'vitoria'; L.push(`${ini.nome} foi derrotado!`); }
+  c.registros.unshift({titulo:`Rodada ${c.rodada}`, linhas:L});
+  c.registros = c.registros.slice(0, 40);
+  c.rodada += 1;
+  UI.opc = {magia:'', martelos:[], iniciais:[]};
+}
+
+// ---------- desenho ----------
+const PIPS = {1:[[2,2]],2:[[1,1],[3,3]],3:[[1,1],[2,2],[3,3]],4:[[1,1],[3,1],[1,3],[3,3]],5:[[1,1],[3,1],[2,2],[1,3],[3,3]],6:[[1,1],[3,1],[1,2],[3,2],[1,3],[3,3]]};
+const FACE_ROT = {1:[0,0], 2:[-90,0], 3:[0,-90], 4:[0,90], 5:[90,0], 6:[0,180]};
+const faceSvg = n => `<svg viewBox="0 0 40 40" aria-hidden="true">${PIPS[n].map(([x, y]) => `<circle cx="${x*10}" cy="${y*10}" r="3.8"/>`).join('')}</svg>`;
+const giro = () => (Math.random() < .5 ? -1 : 1) * (720 + 90 * Math.floor(Math.random() * 4));
+const dado = (n, cls = '') => {
+  const [fx, fy] = FACE_ROT[n];
+  return `<span class="dado ${cls}" role="img" aria-label="${n}"><span class="tilt"><span class="cubo" style="--fx:${fx}deg;--fy:${fy}deg;--sx:${giro()}deg;--sy:${giro()}deg">${[1,2,3,4,5,6].map(f => `<span class="face f${f}">${faceSvg(f)}</span>`).join('')}</span></span></span>`;
+};
+
+function topo(){
+  $('#stats').innerHTML = [
+    ['pvb','PV', `${F().pvAtual}/${pvMax()}`], ['pmb','PM', `${F().pmAtual}/${pmMax()}`],
+    ['','F', forca()], ['','H', habil()]
+  ].map(([c, l, v]) => `<div class="${c}"><small>${l}</small><b>${v}</b></div>`).join('');
+}
+
+function medidor(k){
+  const pv = k === 'pv', at = pv ? F().pvAtual : F().pmAtual, mx = pv ? pvMax() : pmMax();
+  const pct = mx ? Math.min(100, at / mx * 100) : 0;
+  return `<section class="card medidor ${k}">
+    <div class="linha"><h3>${pv ? 'Pontos de Vida' : 'Pontos de Mana'}</h3><button class="link" data-a="ajustar" data-k="${k}">Ajustar</button></div>
+    <div class="num"><b>${at}</b><span>/ ${mx}</span></div>
+    <div class="barra" style="${passo(mx)}"><i style="width:${pct}%"></i></div>
+    <div class="passos">${[-5,-1,1,5].map(d => `<button data-a="delta" data-k="${k}" data-d="${d}" class="${d < 0 ? 'menos' : 'mais'}" aria-label="${sinal(d)} ${k.toUpperCase()}">${sinal(d)}</button>`).join('')}</div>
+  </section>`;
+}
+
+function vFicha(){
+  const f = F();
+  const pvDet = ['base ' + f.pvBase];
+  if (S.adquiridos.length) pvDet.push('adquiridos +' + S.adquiridos.length);
+  if (somaItens('pv')) pvDet.push('itens ' + sinal(somaItens('pv')));
+  if (somaBonus('PV')) pvDet.push('bônus ' + sinal(somaBonus('PV')));
+  return `
+  ${iniciaisLevados() === 0 ? `<div class="aviso"><b>Antes da história começar</b><p>Escolha quatro Itens Iniciais e decida se vão para a armadura ou para a algibeira.</p><button class="btn" data-a="covil" data-r="1">Escolher os 4 Itens Iniciais</button></div>` : ''}
+  <h2>Pontos</h2>
+  ${medidor('pv')}${medidor('pm')}
+  <p class="mut peq" style="margin:0 4px">PV máx.: ${pvDet.join(' · ')}. Com 0 PV a missão fracassa.</p>
+  <h2>Atributos</h2>
+  <div class="attrs">
+    <div class="card attr"><h3>Força</h3><b>${forca()}</b><small class="mut">${detalhe('F')}</small></div>
+    <div class="card attr"><h3>Habilidade</h3><b>${habil()}</b><small class="mut">${detalhe('H')}</small></div>
+  </div>
+  <h2>Magias Divinas</h2>
+  <div class="lista">
+    ${Object.entries(MAGIAS).map(([k, m]) => `<div>${glifo(k, k === 'cura' || k === 'sangue' ? 'sangue' : 'mana')}<div class="cx"><b>${m.nome}</b><small>${efeitoMagia(k)}</small></div><span class="custo">${m.custo} PM</span></div>`).join('')}
+    <div><button class="btn pri" style="width:100%" data-a="cura" ${emCombate() || f.pmAtual < 6 || f.pvAtual >= pvMax() ? 'disabled' : ''}>Conjurar Cura agora (6 PM)</button></div>
+  </div>
+  <p class="mut peq" style="margin:0 4px">${tem('simbolo') ? 'Efeitos já melhorados pelo Símbolo Sagrado. ' : ''}Em combate, as magias são escolhidas na aba Combate, antes de cada ataque.</p>
+  <h2>Bônus temporários e permanentes</h2>
+  <div class="lista">
+    ${f.bonus.length ? '' : '<div class="vazio">Nenhum bônus anotado. Bônus de itens já são calculados sozinhos.</div>'}
+    ${f.bonus.map(b => `<div><div class="cx"><b>${esc(b.desc)}</b><small>${b.perm ? 'Permanente' : 'Temporário'}${b.alvo ? ' · ' + sinal(b.valor) + ' ' + b.alvo : ''}</small></div><button class="mini" data-a="rmBonus" data-id="${b.id}" aria-label="Remover">✕</button></div>`).join('')}
+    <div class="acoes"><button class="btn" data-a="novoBonus">Adicionar bônus ou penalidade</button>${f.bonus.some(b => !b.perm) ? '<button class="btn" data-a="rmTemp">Remover temporários</button>' : ''}</div>
+  </div>
+  <h2>Aventura</h2>
+  <div class="acoes"><button class="btn" data-a="base">Editar valores base</button><button class="btn" data-a="nova">Nova aventura…</button></div>`;
+}
+
+function linhaItem(i, extra = ''){
+  return `<div>${icItem(i)}<div class="cx"><b>${i.nome}</b><small>${i.regras}</small></div>${extra}</div>`;
+}
+function vInventario(){
+  const sec = l => {
+    const its = itensEm(l), outro = l === 'armadura' ? 'algibeira' : 'armadura';
+    return `<h2>${LOCAIS[l]} (${its.length}/4)</h2><div class="lista">
+      ${its.length ? '' : '<div class="vazio">Vazio</div>'}
+      ${its.map(i => linhaItem(i, `<div class="acoes" style="flex-direction:column;flex:none"><button class="mini" data-a="mover" data-id="${i.id}" data-d="${outro}">${l === 'armadura' ? 'Algibeira' : 'Armadura'}</button><button class="mini" data-a="mover" data-id="${i.id}" data-d="">Covil</button></div>`)).join('')}
+    </div><p class="mut peq" style="margin:-4px 4px 0">${l === 'armadura' ? 'Só itens incorporados à armadura dão bônus.' : 'Itens na algibeira não dão bônus.'}</p>`;
+  };
+  return `
+  <div class="acoes" style="margin-top:14px"><button class="btn pri" data-a="encontrar">Encontrei um Item Adquirido</button><button class="btn" data-a="covil">No covil: trocar itens</button></div>
+  ${sec('armadura')}${sec('algibeira')}
+  <h2>Equipamento essencial</h2>
+  <div class="lista">${ESSENCIAIS.map(i => linhaItem(i)).join('')}</div>
+  <h2>Itens mundanos</h2>
+  <div class="lista">
+    ${F().mundanos.map(m => `<div><div class="cx"><b>${esc(m.nome)}${m.qtd > 1 ? ' ×' + m.qtd : ''}</b></div><button class="mini" data-a="mundQtd" data-id="${m.id}" data-d="1" aria-label="Mais um">+</button><button class="mini" data-a="mundQtd" data-id="${m.id}" data-d="-1" aria-label="Usar um">−</button></div>`).join('')}
+    <div><input type="text" id="novoMund" placeholder="Chave, mapa, pista…" enterkeyhint="done"><button class="mini" data-a="addMund">Adicionar</button></div>
+  </div>
+  <p class="mut peq" style="margin:-4px 4px 0">A algibeira guarda itens mundanos sem limite. "−" gasta um; no último, o item sai da lista.</p>
+  <h2>Itens Adquiridos (${S.adquiridos.length}/${ADQUIRIDOS.length})</h2>
+  <details><summary>Caixas de checagem (+1 PV máx. cada)</summary><div class="lista">
+    ${ADQUIRIDOS.map(i => `<label><input type="checkbox" data-c="adq" data-id="${i.id}" ${S.adquiridos.includes(i.id) ? 'checked' : ''}>${icItem(i)}<div class="cx"><b>${i.nome}</b><small>${i.regras}</small></div></label>`).join('')}
+  </div></details>
+  <p class="mut peq" style="margin:-4px 4px 0">Continuam marcados em novas leituras, como no livro.</p>`;
+}
+
+function chipsOp(i){
+  const c = [];
+  if (i.tipo) c.push(`<span class="chip">${TIPOS[i.tipo]}</span>`);
+  for (const t of i.tat) c.push(`<span class="chip">${icTat(t)}${TATICAS[t].nome}</span>`);
+  if (i.vPV) c.push(`<span class="chip">✓ ${i.vPV}${i.vPM ? '/' + i.vPM : ''}</span>`);
+  return c.length ? `<div class="chips">${c.join('')}</div>` : '';
+}
+function vOponentes(){
+  const ins = F().inimigos;
+  return `<h2>Oponentes</h2>
+  ${ins.length ? '' : '<div class="card vazio">Nenhum oponente anotado. Copie do livro a Força, os PV, o tipo, as táticas e o valor de vitória (✓).</div>'}
+  ${ins.map(i => `<div class="card" style="${i.pv <= 0 ? 'opacity:.55' : ''}">
+    <div class="linha"><h3 class="oponente-nome" style="font:400 24px/1.1 var(--gotica)">${esc(i.nome)}</h3><button class="mini" data-a="rmOp" data-id="${i.id}" aria-label="Remover oponente">✕</button></div>
+    <p class="mut">F ${i.f} · PV ${i.pv}/${i.pvMax}</p>${chipsOp(i)}
+    <div class="barra ini" style="margin:10px 0;${passo(i.pvMax)}"><i style="width:${i.pvMax ? i.pv / i.pvMax * 100 : 0}%"></i></div>
+    ${i.pv > 0 ? `<div class="acoes"><button class="btn pri" data-a="lutar" data-id="${i.id}">Lutar</button><button class="btn" data-a="rapido" data-id="${i.id}" ${podeRapido(i) ? '' : 'disabled'}>Combate rápido</button></div>` : '<p class="ok"><b>Derrotado</b></p>'}
+  </div>`).join('')}
+  <div class="acoes"><button class="btn roxo" data-a="novoOp">Adicionar oponente</button>${ins.some(i => i.pv <= 0) ? '<button class="btn" data-a="rmDerrotados">Remover derrotados</button>' : ''}</div>
+  <p class="mut peq" style="margin:8px 4px 0">Combate rápido: Arsenal perde o valor de vitória (✓) e segue sem rolar dados. Só é possível com PV e PM suficientes.</p>
+  <h2>Táticas de combate</h2>
+  <div class="card chips">${Object.keys(TATICAS).map(t => `<span class="chip">${icTat(t)}${TATICAS[t].nome}</span>`).join('')}</div>`;
+}
+
+function vLuta(c, ini){
+  const f = F(), o = UI.opc;
+  const head = `<div class="card placar">
+    <div class="lado"><h3>Arsenal</h3><b>${f.pvAtual}<span class="mut" style="font-size:16px"> / ${pvMax()} PV</span></b><p class="mut peq">PM ${f.pmAtual}/${pmMax()}</p><div class="barra" style="margin-top:6px;${passo(pvMax())}"><i style="width:${pvMax() ? f.pvAtual / pvMax() * 100 : 0}%"></i></div></div>
+    <div class="x">×</div>
+    <div class="lado dir"><h3>${esc(ini.nome)}</h3><b>${ini.pv}<span class="mut" style="font-size:16px"> / ${ini.pvMax} PV</span></b><p class="mut peq">F ${ini.f}</p><div class="barra ini" style="margin-top:6px;${passo(ini.pvMax)}"><i style="width:${ini.pvMax ? ini.pv / ini.pvMax * 100 : 0}%"></i></div></div>
+  </div>`;
+  const ef = [];
+  if (c.sangue) ef.push('Sangue de Ferro ativo');
+  if (c.fdiv) ef.push('Força Divina ativa');
+  if (tem('barreira')) ef.push(c.barreira ? 'Barreira já usada' : 'Barreira pronta');
+  const efeitos = `${chipsOp(ini)}${ef.length ? `<div class="chips">${ef.map(e => `<span class="chip">${e}</span>`).join('')}</div>` : ''}`;
+  const u = c.ultimo;
+  const golpe = !u ? '' : u.quem === 'empate' ? '<div class="golpe empate">Empate</div>'
+    : u.quem === 'ini' ? `<div class="golpe ini">−${u.dano}<small>PV de ${esc(ini.nome)}</small></div>`
+    : `<div class="golpe">−${u.dano}<small>${u.dano ? 'PV de Arsenal' : 'dano anulado'}</small></div>`;
+  const ultimo = u ? `<div class="choque ${UI.anim ? 'anim' : ''}">
+      <div class="${u.quem === 'ini' ? 'venceu' : ''}"><small>Arsenal · F${u.fa}</small><div class="dados">${u.a.map(n => dado(n)).join('')}</div><div class="tot">${u.fa + soma(u.a)}</div></div>
+      <div class="${u.quem === 'ars' ? 'venceu' : ''}"><small>${esc(ini.nome)} · F${u.fi}</small><div class="dados">${u.i.map(n => dado(n, 'ini')).join('')}</div><div class="tot">${u.fi + soma(u.i)}</div></div>
+      ${golpe}</div>` : '';
+  const regs = c.registros.length ? `<h2>Registro</h2><div class="card">${c.registros.map(r => `<div class="reg"><b>${r.titulo}</b>${r.linhas.map(l => `<p>${esc(l)}</p>`).join('')}</div>`).join('')}</div>` : '';
+  const manual = `<h2>Ajustes manuais</h2><div class="lista">
+    <div><div class="cx"><b>PV de Arsenal</b></div><button class="mini" data-a="delta" data-k="pv" data-d="-1">−1</button><button class="mini" data-a="delta" data-k="pv" data-d="1">+1</button></div>
+    <div><div class="cx"><b>PV de ${esc(ini.nome)}</b></div><button class="mini" data-a="opDelta" data-id="${ini.id}" data-d="-1">−1</button><button class="mini" data-a="opDelta" data-id="${ini.id}" data-d="1">+1</button></div>
+  </div><p class="mut peq" style="margin:-4px 4px 0">Use se o livro mandar alterar PV durante a luta.</p>`;
+
+  if (c.resultado) {
+    const v = c.resultado === 'vitoria';
+    return `${head}<div class="card res ${v ? 'vit' : 'der'}"><h3>${v ? 'Vitória!' : 'Derrota'}</h3>
+      <p class="mut" style="margin:8px 0 14px">${v ? (tem('pelego') ? 'Pelego do Descanso: +2 PV e +2 PM ao concluir.' : `${esc(ini.nome)} foi derrotado.`) : 'Com 0 PV a missão fracassa, exceto se o livro der outra instrução.'}</p>
+      <button class="btn pri lg" data-a="concluir">Concluir combate</button></div>${ultimo}${regs}`;
+  }
+
+  const partes = composicao(ini, c.rodada, c.fdiv || o.magia === 'fdiv', o.martelos.length);
+  const total = soma(partes.map(p => p.valor));
+  const nd = 2 + 2 * o.martelos.length;
+  const gasto = custo(o, c.rodada);
+  const magias = Object.entries(MAGIAS).filter(([k]) => !(k === 'sangue' && c.sangue) && !(k === 'fdiv' && c.fdiv));
+  const martelos = ativos().filter(i => i.esp.extra);
+  const iniciais = c.rodada === 1 ? ativos().filter(i => i.esp.inicial || i.esp.canhao) : [];
+  const descIni = i => i.esp.canhao ? '1 PM · 4D de dano (erra se sair 6; explode com 1-1-1-1)' : `${i.esp.inicial.custo} PM · ${i.esp.inicial.dados ? i.esp.inicial.dados + 'D+' + i.esp.inicial.bonus : i.esp.inicial.bonus} de dano automático`;
+
+  return `${head}${efeitos}
+  ${ultimo ? '<h2>Rodada anterior</h2>' + ultimo : ''}
+  <h2>Rodada ${c.rodada}: antes de atacar</h2>
+  <div class="lista">
+    <div style="display:block"><label class="campo" for="selMagia" style="margin-top:0">Magia Divina</label>
+      <select id="selMagia" data-c="magia"><option value="">Nenhuma</option>${magias.map(([k, m]) => `<option value="${k}" ${o.magia === k ? 'selected' : ''}>${m.nome} (${m.custo} PM)</option>`).join('')}</select>
+      ${o.magia ? `<p class="mut peq" style="margin-top:6px">${efeitoMagia(o.magia)}</p>` : ''}</div>
+    ${martelos.map(i => `<label><input type="checkbox" data-c="martelo" data-id="${i.id}" ${o.martelos.includes(i.id) ? 'checked' : ''}>${icItem(i)}<div class="cx"><b>${i.nome}</b><small>+2D no ataque</small></div><span class="custo">${i.esp.extra} PM</span></label>`).join('')}
+    ${iniciais.map(i => `<label><input type="checkbox" data-c="inicial" data-id="${i.id}" ${o.iniciais.includes(i.id) ? 'checked' : ''}>${icItem(i)}<div class="cx"><b>${i.nome}</b><small>${descIni(i)}</small></div></label>`).join('')}
+  </div>
+  <div class="card forca">
+    ${partes.map((p, n) => `<div><span>${esc(p.nome)}</span><span>${n ? sinal(p.valor) : p.valor}</span></div>`).join('')}
+    <div class="tot"><span>Ataque de Arsenal</span><span>${total} + ${nd}D</span></div>
+    <div class="mut"><span>Ataque de ${esc(ini.nome)}</span><span>${ini.f} + 2D</span></div>
+  </div>
+  <p class="peq" style="margin:0 4px 10px;${gasto > f.pmAtual ? 'color:var(--rubi)' : ''}"><b>Custo: ${gasto} PM</b> · Arsenal tem ${f.pmAtual} PM. Bônus contra tipo e tática não acumulam: vale só o maior.</p>
+  <button class="btn pri lg" data-a="rolar" ${gasto > f.pmAtual ? 'disabled' : ''}>Rolar rodada ${c.rodada}</button>
+  ${regs}${manual}
+  <div class="acoes" style="margin-top:16px"><button class="btn" data-a="encerrar">Encerrar combate sem resultado</button></div>`;
+}
+
+function vCombate(){
+  const c = F().combate, ini = c && F().inimigos.find(i => i.id === c.inimigoId);
+  return c && ini ? vLuta(c, ini) : vOponentes();
+}
+
+function vTestes(){
+  const t = UI.teste, d = UI.dados;
+  const r = t.res;
+  return `<h2>Teste de Força ou Habilidade</h2>
+  <div class="card">
+    <div class="seg dois"><button class="${t.attr === 'F' ? 'on' : ''}" data-a="tAttr" data-k="F">Força (${forca()})</button><button class="${t.attr === 'H' ? 'on' : ''}" data-a="tAttr" data-k="H">Habilidade (${habil()})</button></div>
+    <div class="linha" style="margin-top:12px"><span>Bônus ou penalidade: <b>${sinal(t.mod)}</b></span><span class="acoes" style="flex:none"><button class="mini" data-a="tMod" data-d="-1" aria-label="Menos">−</button><button class="mini" data-a="tMod" data-d="1" aria-label="Mais">+</button></span></div>
+    ${tem('teste') ? `<label class="linha" style="justify-content:flex-start;margin-top:8px"><input type="checkbox" data-c="mono" ${t.mono ? 'checked' : ''} ${F().pmAtual < 2 ? 'disabled' : ''}>Monóculo da Verdade: +2 por 2 PM</label>` : ''}
+    <button class="btn pri lg" style="margin-top:12px" data-a="testar">Rolar teste</button>
+    ${r ? `<div style="text-align:center;margin-top:14px" class="${UI.anim ? 'anim' : ''}">
+      <div class="dados" style="justify-content:center">${r.dados.map(n => dado(n)).join('')}</div>
+      <p style="margin-top:8px;font-weight:700">${soma(r.dados)} contra ${r.nome} ${r.alvo}</p>
+      <p class="grande apos ${r.ok ? 'ok' : 'no'}" style="font-size:52px">${r.ok ? 'Sucesso' : 'Falha'}</p>
+      ${soma(r.dados) === 12 ? '<p class="mut peq">12 é sempre falha.</p>' : ''}</div>` : ''}
+  </div>
+  <p class="mut peq" style="margin:0 4px">Role 2D: se o total for menor ou igual ao atributo (com bônus ou penalidade), é sucesso. Um 12 é sempre falha.</p>
+  <h2>Rolar dados</h2>
+  <div class="card">
+    <div class="linha"><span>Dados: <b>${d.n}D</b></span><span class="acoes" style="flex:none"><button class="mini" data-a="dN" data-d="-1" aria-label="Menos dados">−</button><button class="mini" data-a="dN" data-d="1" aria-label="Mais dados">+</button></span></div>
+    <div class="linha" style="margin-top:6px"><span>Somar: <b>${sinal(d.mod)}</b></span><span class="acoes" style="flex:none"><button class="mini" data-a="dMod" data-d="-1" aria-label="Menos">−</button><button class="mini" data-a="dMod" data-d="1" aria-label="Mais">+</button></span></div>
+    <button class="btn lg" style="margin-top:12px" data-a="dRolar">Rolar ${d.n}D${d.mod ? sinal(d.mod) : ''}</button>
+    ${d.res ? `<div style="text-align:center;margin-top:14px" class="${UI.anim ? 'anim' : ''}"><div class="dados" style="justify-content:center">${d.res.map(n => dado(n)).join('')}</div><p class="grande apos" style="margin-top:8px">${soma(d.res) + d.mod}</p></div>` : ''}
+  </div>
+  <p class="mut peq" style="margin:0 4px">Para tabelas, curas e danos, como 2D+3.</p>`;
+}
+
+function vJornada(){
+  const f = F(), e = ERRATA[f.ref];
+  return `<h2>Referência atual</h2>
+  <div class="card">
+    <div class="ref"><b>${f.ref}</b>${f.historico.length > 1 ? '<button class="btn" data-a="voltarRef">Voltar à anterior</button>' : ''}</div>
+    <div class="linha" style="margin-top:12px"><input type="number" inputmode="numeric" id="refIn" placeholder="Ir para a referência…" min="1"><button class="btn pri" data-a="irRef">Ir</button></div>
+  </div>
+  ${e ? `<div class="aviso"><b>Errata desta referência</b><p>${e}</p></div>` : ''}
+  ${f.historico.length ? `<h2>Caminho percorrido</h2><div class="card hist">${f.historico.map(h => `<span>${h.ref}</span>`).join('')}</div>` : ''}
+  <h2>Anotações</h2>
+  <textarea id="notas" data-c="notas" placeholder="Pistas, escolhas, caminhos que deram errado…">${esc(f.notas)}</textarea>
+  <h2>Errata oficial</h2>
+  <div class="card">${Object.entries(ERRATA).map(([r, t]) => `<p>Referência ${r}: ${t}</p>`).join('')}</div>
+  <p class="nota" style="margin-top:24px">Ficha feita por fã, sem ligação oficial com a Jambô Editora. Deus da Guerra é um livro-jogo de Cassaro e Borne. A ficha fica salva só neste aparelho.</p>`;
+}
+
+const VIEWS = {ficha:vFicha, inventario:vInventario, combate:vCombate, testes:vTestes, jornada:vJornada};
+const aba = () => VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'ficha';
+function render(){
+  topo();
+  const t = aba();
+  $('#app').innerHTML = VIEWS[t]();
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
+  if (folha && folha.vivo) desenharFolha();
+  UI.anim = false;
+}
+
+// ---------- folhas (diálogos) ----------
+const dlg = $('#folha');
+let folha = null;
+function abrir(fn, vivo = false){ folha = {fn, vivo}; desenharFolha(); if (!dlg.open) dlg.showModal(); }
+function fechar(){ folha = null; if (dlg.open) dlg.close(); }
+function desenharFolha(){ if (folha) dlg.innerHTML = `<div class="folha">${folha.fn()}</div>`; }
+dlg.addEventListener('close', () => { folha = null; });
+dlg.addEventListener('click', e => { if (e.target === dlg) fechar(); });
+const cab = (t, fechar = 'Fechar') => `<header><h3>${t}</h3><button class="link" data-a="fechar">${fechar}</button></header>`;
+
+function fConfirma(titulo, texto, rotulo, acao){
+  abrir(() => `${cab(titulo, 'Cancelar')}<p>${texto}</p><button class="btn pri lg" style="margin-top:16px" data-a="confirmar">${rotulo}</button>`);
+  folha.acao = acao;
+}
+const fAjuste = k => () => `${cab(k === 'pv' ? 'Pontos de Vida' : 'Pontos de Mana')}
+  <label class="campo" for="qtd">Quantidade</label><input type="number" inputmode="numeric" id="qtd" min="0">
+  <div class="duas" style="margin-top:10px"><button class="btn" style="color:var(--rubi)" data-a="ajQtd" data-k="${k}" data-d="-1">Perder</button><button class="btn" style="color:var(--verde)" data-a="ajQtd" data-k="${k}" data-d="1">Recuperar</button></div>
+  <button class="btn lg" style="margin-top:10px" data-a="restaurar" data-k="${k}">Restaurar ao máximo (${k === 'pv' ? pvMax() : pmMax()})</button>`;
+const fBonus = () => `${cab('Bônus ou penalidade', 'Cancelar')}
+  <label class="campo" for="bDesc">Descrição</label><input type="text" id="bDesc" placeholder="Ex.: ferido na referência 52">
+  <div class="duas"><div><label class="campo" for="bAlvo">Afeta</label><select id="bAlvo"><option value="F">Força</option><option value="H">Habilidade</option><option value="PV">PV máximo</option><option value="PM">PM máximo</option><option value="">Só anotação</option></select></div>
+  <div><label class="campo" for="bValor">Valor</label><input type="number" id="bValor" value="1"></div></div>
+  <label class="campo" for="bDur">Duração</label><select id="bDur"><option value="0">Temporário</option><option value="1">Permanente</option></select>
+  <button class="btn pri lg" style="margin-top:16px" data-a="salvarBonus">Adicionar</button>`;
+const fBase = () => `${cab('Valores base', 'OK')}
+  <div class="lista">${[['forcaBase','Força'],['habilidadeBase','Habilidade'],['pvBase','PV base'],['pmBase','PM base']].map(([k, n]) => `<div><div class="cx"><b>${n}: ${F()[k]}</b></div><button class="mini" data-a="baseD" data-k="${k}" data-d="-1" aria-label="Menos">−</button><button class="mini" data-a="baseD" data-k="${k}" data-d="1" aria-label="Mais">+</button></div>`).join('')}</div>
+  <p class="mut peq">Valores do livro: F13, H11, 30 PV, 20 PM. Itens e bônus são somados por cima, e o PV máximo ganha +1 por Item Adquirido encontrado.</p>
+  <button class="btn" style="margin-top:10px;width:100%" data-a="baseReset">Voltar aos valores do livro</button>`;
+
+const fCovil = restaurar => () => {
+  const linha = i => {
+    const l = F().locais[i.id] || '';
+    return `<div style="display:block"><div class="linha" style="justify-content:flex-start;gap:12px">${icItem(i)}<div class="cx"><b>${i.nome}</b><small>${i.regras}</small></div></div>
+      <div class="seg">${[['','Covil'],['armadura','Armadura'],['algibeira','Algibeira']].map(([v, n]) => `<button class="${l === v ? 'on' : ''}" data-a="mover" data-id="${i.id}" data-d="${v}">${n}</button>`).join('')}</div></div>`;
+  };
+  const adq = ADQUIRIDOS.filter(i => S.adquiridos.includes(i.id));
+  return `${cab('Covil', 'Concluir').replace('data-a="fechar"', `data-a="fimCovil" data-r="${restaurar ? 1 : ''}"`)}
+  <div class="chips" style="margin-bottom:10px"><span class="chip">Armadura ${itensEm('armadura').length}/4</span><span class="chip">Algibeira ${itensEm('algibeira').length}/4</span><span class="chip">Iniciais ${iniciaisLevados()}/4</span></div>
+  <p class="mut peq">Itens só podem ser trocados antes da história começar ou quando Arsenal chega a um de seus covis.</p>
+  <h2>Itens Iniciais</h2><div class="lista">${INICIAIS.map(linha).join('')}</div>
+  <h2>Itens Adquiridos</h2><div class="lista">${adq.length ? adq.map(linha).join('') : '<div class="vazio">Nenhum encontrado ainda.</div>'}</div>`;
+};
+const fEncontrar = () => {
+  if (UI.encontrado) {
+    const i = CAT[UI.encontrado];
+    return `${cab('Onde guardar?', 'Cancelar')}<div class="lista">${linhaItem(i)}</div>
+      <p class="mut peq">O item será marcado como encontrado (+1 PV máximo).</p>
+      <div class="acoes" style="flex-direction:column;margin-top:10px">
+        <button class="btn pri lg" data-a="guardar" data-d="armadura">Incorporar à armadura (${itensEm('armadura').length}/4)</button>
+        <button class="btn lg" data-a="guardar" data-d="algibeira">Guardar na algibeira (${itensEm('algibeira').length}/4)</button>
+        <button class="btn lg" data-a="guardar" data-d="">Deixar no covil</button></div>`;
+  }
+  const faltam = ADQUIRIDOS.filter(i => !S.adquiridos.includes(i.id));
+  return `${cab('Item Adquirido', 'Cancelar')}<div class="lista">${faltam.length ? faltam.map(i => `<div data-a="escolher" data-id="${i.id}" style="cursor:pointer">${icItem(i)}<div class="cx"><b>${i.nome}</b><small>${i.regras}</small></div><span class="mut">›</span></div>`).join('') : '<div class="vazio">Você já encontrou todos!</div>'}</div>`;
+};
+const fOponente = () => `${cab('Novo oponente', 'Cancelar')}
+  <label class="campo" for="oNome">Nome</label><input type="text" id="oNome" placeholder="Ex.: Tiranossauro Colossal">
+  <div class="duas"><div><label class="campo" for="oF">Força</label><input type="number" inputmode="numeric" id="oF" value="10"></div>
+  <div><label class="campo" for="oPV">PV</label><input type="number" inputmode="numeric" id="oPV" min="1"></div></div>
+  <label class="campo" for="oTipo">Tipo</label><select id="oTipo"><option value="">—</option>${Object.entries(TIPOS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>
+  <label class="campo">Táticas</label><div class="lista">${Object.keys(TATICAS).map(t => `<label><input type="checkbox" class="oTat" value="${t}"><span class="chip">${icTat(t)}${TATICAS[t].nome}</span></label>`).join('')}</div>
+  <label class="campo">Valor de vitória (combate rápido)</label>
+  <div class="duas"><input type="number" inputmode="numeric" id="oVPV" placeholder="PV perdidos"><input type="number" inputmode="numeric" id="oVPM" placeholder="PM perdidos"></div>
+  <p class="mut peq" style="margin-top:4px">Ex.: ✓12 → 12 PV. ✓22/8 → 22 PV e 8 PM.</p>
+  <button class="btn pri lg" style="margin-top:16px" data-a="salvarOp">Adicionar</button>`;
+
+// ---------- aviso ----------
+let tt = null;
+function aviso(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); }
+const num = id => { const v = parseInt($(id) && $(id).value, 10); return Number.isFinite(v) ? v : null; };
+
+// ---------- ações ----------
+const A = {
+  fechar(){ fechar(); },
+  confirmar(){ const a = folha && folha.acao; fechar(); if (a) a(); },
+  delta(d){ const k = d.k, v = +d.d; if (k === 'pv') F().pvAtual = lim(F().pvAtual + v, 0, pvMax()); else F().pmAtual = lim(F().pmAtual + v, 0, pmMax()); commit(); },
+  ajustar(d){ abrir(fAjuste(d.k)); },
+  ajQtd(d){ const q = num('#qtd'); if (!q) return aviso('Digite uma quantidade.'); A.delta({k:d.k, d:q * +d.d}); fechar(); },
+  restaurar(d){ if (d.k === 'pv') F().pvAtual = pvMax(); else F().pmAtual = pmMax(); fechar(); commit(); },
+  cura(){ if (emCombate() || F().pmAtual < 6) return; F().pmAtual -= 6; F().pvAtual = Math.min(pvMax(), F().pvAtual + 10 + (tem('simbolo') ? 1 : 0)); commit(); aviso('Cura conjurada.'); },
+  novoBonus(){ abrir(fBonus); },
+  salvarBonus(){
+    const desc = $('#bDesc').value.trim(); if (!desc) return aviso('Escreva uma descrição.');
+    const alvo = $('#bAlvo').value, valor = alvo ? (num('#bValor') || 0) : 0;
+    F().bonus.push({id:uid(), desc, alvo, valor, perm: $('#bDur').value === '1'});
+    fechar(); commit();
+  },
+  rmBonus(d){ F().bonus = F().bonus.filter(b => b.id !== d.id); commit(); },
+  rmTemp(){ F().bonus = F().bonus.filter(b => b.perm); commit(); },
+  base(){ abrir(fBase, true); },
+  baseD(d){ const k = d.k, min = k === 'pvBase' ? 1 : 0; F()[k] = lim(F()[k] + +d.d, min, 200); commit(); },
+  baseReset(){ Object.assign(F(), {forcaBase:13, habilidadeBase:11, pvBase:30, pmBase:20}); commit(); },
+  nova(){ fConfirma('Nova aventura?', 'PV, PM, itens carregados, bônus, oponentes e o caminho serão reiniciados. Os Itens Adquiridos já encontrados e suas anotações são mantidos.', 'Recomeçar a história', () => { novaAventura(); commit(); abrir(fCovil(true), true); }); },
+  covil(d){ abrir(fCovil(!!d.r), true); },
+  fimCovil(d){ if (d.r) { F().pvAtual = pvMax(); F().pmAtual = pmMax(); } fechar(); commit(); },
+  mover(d){ const e = mover(d.id, d.d); if (e) aviso(e); commit(); },
+  encontrar(){ UI.encontrado = null; abrir(fEncontrar, true); },
+  escolher(d){ UI.encontrado = d.id; desenharFolha(); },
+  guardar(d){
+    const id = UI.encontrado; if (!id) return;
+    if (!S.adquiridos.includes(id)) S.adquiridos.push(id);
+    const e = mover(id, d.d);
+    UI.encontrado = null; fechar(); commit();
+    aviso(e ? e + ' O item ficou no covil.' : `${CAT[id].nome} encontrado! +1 PV máximo.`);
+  },
+  addMund(){ const el = $('#novoMund'), n = el.value.trim(); if (!n) return; F().mundanos.push({id:uid(), nome:n, qtd:1}); commit(); },
+  mundQtd(d){ const m = F().mundanos.find(x => x.id === d.id); if (!m) return; m.qtd += +d.d; if (m.qtd <= 0) F().mundanos = F().mundanos.filter(x => x.id !== d.id); commit(); },
+  novoOp(){ abrir(fOponente); },
+  salvarOp(){
+    const nome = $('#oNome').value.trim(), pv = num('#oPV');
+    if (!nome) return aviso('Escreva o nome do oponente.');
+    if (!pv || pv < 1) return aviso('Informe os PV do oponente.');
+    F().inimigos.push({id:uid(), nome, f: num('#oF') || 0, pvMax: pv, pv, tipo: $('#oTipo').value, tat: [...document.querySelectorAll('.oTat:checked')].map(x => x.value), vPV: Math.max(0, num('#oVPV') || 0), vPM: Math.max(0, num('#oVPM') || 0)});
+    fechar(); commit();
+  },
+  rmOp(d){ const i = F().inimigos.find(x => x.id === d.id); fConfirma('Remover oponente?', `${esc(i ? i.nome : '')} sai da lista.`, 'Remover', () => { F().inimigos = F().inimigos.filter(x => x.id !== d.id); commit(); }); },
+  rmDerrotados(){ F().inimigos = F().inimigos.filter(i => i.pv > 0); commit(); },
+  lutar(d){ F().combate = {inimigoId:d.id, rodada:1, sangue:false, fdiv:false, barreira:false, resultado:null, registros:[], ultimo:null}; UI.opc = {magia:'', martelos:[], iniciais:[]}; commit(); scrollTo(0, 0); },
+  rapido(d){
+    const i = F().inimigos.find(x => x.id === d.id); if (!i || !podeRapido(i)) return;
+    fConfirma('Combate rápido', `Arsenal derrota ${esc(i.nome)} sem rolar dados e sem bônus de equipamento.`, `Perder ${i.vPV} PV${i.vPM ? ' e ' + i.vPM + ' PM' : ''}`, () => {
+      F().pvAtual -= i.vPV; F().pmAtual -= i.vPM; i.pv = 0;
+      const p = pelego(F()); commit(); aviso(p ? 'Vitória! Pelego do Descanso: +2 PV e +2 PM.' : 'Vitória!');
+    });
+  },
+  rolar(){ executarRodada(); UI.anim = true; commit(); scrollTo({top:0, behavior:'smooth'}); },
+  concluir(){ const c = F().combate; const p = c && c.resultado === 'vitoria' && pelego(F()); F().combate = null; commit(); if (p) aviso('Pelego do Descanso: +2 PV e +2 PM.'); },
+  encerrar(){ fConfirma('Encerrar combate?', 'Use se o livro mandar fugir ou interromper a luta.', 'Encerrar combate', () => { F().combate = null; commit(); }); },
+  opDelta(d){ const i = F().inimigos.find(x => x.id === d.id); if (!i) return; i.pv = lim(i.pv + +d.d, 0, i.pvMax); commit(); },
+  tAttr(d){ UI.teste.attr = d.k; render(); },
+  tMod(d){ UI.teste.mod = lim(UI.teste.mod + +d.d, -10, 10); render(); },
+  testar(){
+    const t = UI.teste; let alvo = (t.attr === 'F' ? forca() : habil()) + t.mod;
+    if (t.mono && tem('teste') && F().pmAtual >= 2) { F().pmAtual -= 2; alvo += 2; }
+    const dados = rolar(2), s = soma(dados);
+    t.res = {dados, alvo, nome: t.attr === 'F' ? 'Força' : 'Habilidade', ok: s !== 12 && s <= alvo};
+    t.mono = false; UI.anim = true; commit();
+  },
+  dN(d){ UI.dados.n = lim(UI.dados.n + +d.d, 1, 8); render(); },
+  dMod(d){ UI.dados.mod = lim(UI.dados.mod + +d.d, -10, 20); render(); },
+  dRolar(){ UI.dados.res = rolar(UI.dados.n); UI.anim = true; render(); },
+  irRef(){ const r = num('#refIn'); if (!r || r < 1) return aviso('Digite o número da referência.'); const f = F(); if (!f.historico.length) f.historico.push({ref:f.ref, t:Date.now()}); f.ref = r; f.historico.push({ref:r, t:Date.now()}); commit(); },
+  voltarRef(){ const f = F(); if (f.historico.length < 2) return; f.historico.pop(); f.ref = f.historico[f.historico.length - 1].ref; commit(); }
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled) return;
+  const fn = A[b.dataset.a];
+  if (fn) { e.preventDefault(); fn(b.dataset, b); }
+});
+document.addEventListener('change', e => {
+  const el = e.target, c = el.dataset && el.dataset.c;
+  if (!c) return;
+  if (c === 'magia') { UI.opc.magia = el.value; render(); }
+  else if (c === 'martelo' || c === 'inicial') {
+    const k = c === 'martelo' ? 'martelos' : 'iniciais', id = el.dataset.id;
+    UI.opc[k] = el.checked ? [...new Set([...UI.opc[k], id])] : UI.opc[k].filter(x => x !== id);
+    render();
+  }
+  else if (c === 'mono') { UI.teste.mono = el.checked; }
+  else if (c === 'adq') {
+    const id = el.dataset.id;
+    if (el.checked) { if (!S.adquiridos.includes(id)) S.adquiridos.push(id); }
+    else { S.adquiridos = S.adquiridos.filter(x => x !== id); delete F().locais[id]; }
+    commit();
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.dataset && e.target.dataset.c === 'notas') { F().notas = e.target.value; salvar(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'novoMund') A.addMund();
+  if (e.target.id === 'refIn') A.irRef();
+});
+const ORDEM = Object.keys(VIEWS);
+let abaAtual = aba(), trocando = null;
+const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+addEventListener('hashchange', () => {
+  const nova = aba(), app = $('#app');
+  const dir = ORDEM.indexOf(nova) >= ORDEM.indexOf(abaAtual) ? 1 : -1;
+  abaAtual = nova;
+  if (semMovimento()) { render(); scrollTo(0, 0); return; }
+  clearTimeout(trocando);
+  app.style.setProperty('--dir', dir);
+  app.classList.remove('entra'); app.classList.add('sai');
+  trocando = setTimeout(() => {
+    render(); scrollTo(0, 0);
+    app.classList.remove('sai'); void app.offsetWidth; app.classList.add('entra');
+  }, 140);
+});
+$('#app').addEventListener('animationend', e => { if (e.target.id === 'app') e.target.classList.remove('entra'); });
+
+// ---------- início ----------
+try { const t = localStorage.getItem(CHAVE); if (t) S = normalizar(JSON.parse(t)); } catch (e) {}
+render();
+
+async function conectar(){
+  try {
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return;
+    const [db, user] = await Promise.all([cl.use('db'), cl.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const d = db.doc('data/users/' + id + '/salvamento');
+    let snap = null;
+    for (let n = 0; n < 4; n++) {
+      snap = await d.get();
+      if (snap.exists || !(snap.metadata && snap.metadata.fromCache)) break;
+      await new Promise(r => setTimeout(r, 2500));
+    }
+    if (!snap) return;
+    const nuvemTem = snap.exists ? snap.data() : null;
+    if (nuvemTem && (nuvemTem.atualizado || 0) > (S.atualizado || 0)) {
+      try { S = normalizar(JSON.parse(nuvemTem.json)); localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {}
+      render();
+    }
+    doc = d;
+    if (!nuvemTem || (S.atualizado || 0) > (nuvemTem.atualizado || 0)) nuvem();
+    else syncTxt('salvo na sua conta');
+  } catch (e) {}
+}
+conectar();
+}
+</script>
+</body>
+</html>
